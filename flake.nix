@@ -28,14 +28,15 @@
             pkg-config
             openssl
 
-            (agda.withPackages (p: [ p.standard-library ]))
+            #(agda.withPackages (p: [ p.standard-library ]))
 
-            rustc
-            rust-analyzer
-            clippy
-            rust-script
+            ## Have Rust in the main system, flake rustc is really heavy to setup.
+            #rustc
+            #rust-analyzer
+            #clippy
+            #rust-script
 
-            python3
+            #python3
             python3Packages.z3-solver
           ];
         };
