@@ -10,19 +10,19 @@ name = "aoc"
 [dependencies]
 anyhow = "1"
 bitvec = "1"
-derive_more = { version = "1", features = ["deref", "deref_mut"] }
-fraction = "0.15"
-glam = "0.29"
+derive_more = { version = "2", features = ["deref", "deref_mut"] }
+fraction = "0.17"
+glam = "0.34"
 idm = "0.4"
 indexmap = "2"
-itertools = "0.13"
-memoize = "0.4"
-nalgebra = "0.33"
-nom = "7"
+itertools = "0.15"
+memoize = "0.6"
+nalgebra = "0.35"
+nom = "8"
 num-integer = "0.1"
 num-traits = "0.2"
 pathfinding = "4"
-petgraph = "0.6"
+petgraph = "0.8"
 rayon = "1"
 regex = "1"
 rustc-hash = "2"
@@ -34,4 +34,4 @@ si_trace_print = "0.3"
 # z3 = "0.11"
 
 [dev-dependencies]
-rand = { version = "0.8", features = ["small_rng"] }
+rand = "0.10"
