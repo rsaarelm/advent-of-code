@@ -4,7 +4,7 @@ use std::{
     convert::TryInto,
     fmt::{Debug, Write},
     hash::{Hash, Hasher},
-    io::{BufRead, stdin},
+    io::{stdin, BufRead},
     ops::{Add, Sub},
     rc::Rc,
     sync::LazyLock,
@@ -411,14 +411,26 @@ pub fn print_grid(bounds: &Rect<i32>, mut f: impl FnMut(IVec2)) {
 /// Generate a shortest paths map on a grid according to a neighbors function.
 pub fn bfs<'a, T, I>(
     neighbors: impl Fn(&T) -> I + 'a,
-    start: &T,
+    start: &'a T,
+) -> impl Iterator<Item = (T, usize)> + 'a
+where
+    T: Clone + Eq + Hash + 'a,
+    I: IntoIterator<Item = T>,
+{
+    bfs2(neighbors, [start])
+}
+
+pub fn bfs2<'a, T, I>(
+    neighbors: impl Fn(&T) -> I + 'a,
+    start: impl IntoIterator<Item = &'a T>,
 ) -> impl Iterator<Item = (T, usize)> + 'a
 where
     T: Clone + Eq + Hash + 'a,
     I: IntoIterator<Item = T>,
 {
     let mut seen = HashSet::default();
-    let mut edge = VecDeque::from([(start.clone(), 0)]);
+    let mut edge: VecDeque<(T, usize)> =
+        start.into_iter().map(|a| (a.clone(), 0)).collect();
     std::iter::from_fn(move || {
         // Candidates are in a queue and consumed first-in, first-out. This
         // should guarantee that the first time a node is popped from the queue
@@ -888,6 +900,16 @@ impl VecExt for IVec2 {
 
     fn chess_len(self) -> i32 {
         self.x.abs().max(self.y.abs())
+    }
+}
+
+impl VecExt for I64Vec2 {
+    fn taxi_len(self) -> i32 {
+        (self.x.abs() + self.y.abs()) as i32
+    }
+
+    fn chess_len(self) -> i32 {
+        self.x.abs().max(self.y.abs()) as i32
     }
 }
 
