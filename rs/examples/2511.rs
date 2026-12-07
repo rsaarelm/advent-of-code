@@ -1,5 +1,6 @@
-use aoc::prelude::*;
 use memoize::memoize;
+
+use aoc::prelude::*;
 
 fn main() {
     let mut graph: HashMap<String, Vec<String>> = Default::default();
