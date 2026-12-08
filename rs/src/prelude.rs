@@ -199,7 +199,7 @@ pub fn stdin_grid_iter(
 }
 
 static SIGNED_INTEGER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(-?\d+)(.|$)").unwrap());
+    LazyLock::new(|| Regex::new(r"(-?\d+)(.|$|\n)").unwrap());
 
 /// Extract numbers from a string.
 pub fn numbers<T: FromStr>(line: impl AsRef<str>) -> Vec<T> {
