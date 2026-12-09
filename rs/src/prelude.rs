@@ -80,6 +80,9 @@ pub const ROT_CCW: Mat3 =
 pub const DIR_4: [I64Vec2; 4] =
     [i64vec2(1, 0), i64vec2(0, 1), i64vec2(-1, 0), i64vec2(0, -1)];
 
+pub const DIR_4_32: [IVec2; 4] =
+    [ivec2(1, 0), ivec2(0, 1), ivec2(-1, 0), ivec2(0, -1)];
+
 pub const DIR_8: [I64Vec2; 8] = [
     i64vec2(1, 0),
     i64vec2(1, 1),
