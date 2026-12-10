@@ -110,6 +110,12 @@ pub fn neighbors_4<T: Clone + Into<I64Vec2> + From<I64Vec2>>(
     DIR_4.iter().map(move |&d| (d + p.clone().into()).into())
 }
 
+pub fn neighbors_4_32<T: Clone + Into<IVec2> + From<IVec2>>(
+    p: T,
+) -> impl Iterator<Item = T> {
+    DIR_4_32.iter().map(move |&d| (d + p.clone().into()).into())
+}
+
 pub fn neighbors_8<T: Clone + Into<I64Vec2> + From<I64Vec2>>(
     p: T,
 ) -> impl Iterator<Item = T> {
