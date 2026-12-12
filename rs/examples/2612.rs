@@ -32,26 +32,20 @@ impl Room {
 }
 
 #[memoize]
-fn cost(
+fn inner_cost(
     rooms: PtrId<HashMap<char, Room>>,
     level: usize,
     id: char,
     door_1: IVec2,
     door_2: IVec2,
-) -> usize {
+) -> Option<usize> {
     // Unfounded assumption: Best paths are center-of-edge to center-of-edge
     // at every level.
 
     let room = rooms.get(&id).unwrap().clone();
 
     if level == 0 {
-        return match room.dist_m(door_1, door_2) {
-            Some(n) => n,
-            // HACK: Return very high costs for impassable rooms, making these
-            // too high causes overflows but they need to be huge for search
-            // to reliably fail with giant grids.
-            None => usize::MAX >> 16,
-        };
+        return room.dist_m(door_1, door_2);
     }
 
     let center = IVec2::from(room.bounds.center());
@@ -61,7 +55,8 @@ fn cost(
     // Finishing means you step out of the last room, so add the "+ door_2"
     // step here.
     let end = center + center * door_2 + door_2;
-    let path = pathfinding::prelude::astar(
+
+    pathfinding::prelude::astar(
         &(door_1, start),
         |(door_1, a)| {
             let rooms = rooms.clone();
@@ -74,24 +69,30 @@ fn cost(
                     {
                         return None;
                     }
-                    let cost = cost(
+                    let Some(cost) = inner_cost(
                         rooms.clone(),
                         level - 1,
                         room.recursive[room.bounds.idx(*a)],
                         *door_1,
                         door_2,
-                    );
+                    ) else {
+                        return None;
+                    };
+
                     Some(((-door_2, p), cost))
                 })
                 .collect::<Vec<_>>()
         },
         |(_, a)| (*a - end).taxi_len() as usize,
         |(_, a)| *a == end,
-    );
-    match path {
-        Some((_, cost)) => cost,
-        _ => usize::MAX / 2,
-    }
+    )
+    .map(|(_, cost)| cost)
+}
+
+fn cost(rooms: PtrId<HashMap<char, Room>>, level: usize) -> usize {
+    // Cost function adds a final step that takes you outside the facility,
+    // correct for that with the -1.
+    inner_cost(rooms, level, 'T', ivec2(-1, 0), ivec2(1, 0)).unwrap() - 1
 }
 
 fn main() {
@@ -118,18 +119,10 @@ fn main() {
 
     let rooms = PtrId::new(rooms);
 
-    // Cost function adds a final step that takes you outside the facility,
-    // correct for that with the -1.
     if rooms.len() == 4 {
         // Test small traversal with the example.
-        debug_assert_eq!(
-            cost(rooms.clone(), 1, 'T', ivec2(-1, 0), ivec2(1, 0)) - 1,
-            40
-        );
+        debug_assert_eq!(cost(rooms.clone(), 1), 40);
     }
 
-    println!(
-        "{}",
-        cost(rooms.clone(), 9, 'T', ivec2(-1, 0), ivec2(1, 0)) - 1
-    );
+    println!("{}", cost(rooms.clone(), 9));
 }
